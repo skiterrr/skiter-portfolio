@@ -1,0 +1,70 @@
+.work {
+  padding: clamp(3.5rem, 7vw, 7rem) clamp(1rem, 5vw, 5rem);
+  background: radial-gradient(ellipse at 50% 70%, #2e1918, #120f17 76%);
+  scroll-margin-top: clamp(1rem, calc(5rem - 4vw), 4rem);
+  text-align: center;
+}
+
+.work__intro {
+  display: grid;
+  justify-items: center;
+}
+
+.work__title {
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+}
+
+.work__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  max-width: 86rem;
+  margin: clamp(2rem, 4vw, 4rem) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work__category {
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.work__caption {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 1.65rem clamp(0.625rem, 1.45vw, 1.25rem) clamp(0.65rem, 1.35vw, 1rem);
+  background: linear-gradient(transparent, #120f17e8 65%);
+  color: var(--ink);
+  font-size: clamp(0.875rem, 1.38vw, 1.25rem);
+  font-weight: 650;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work__grid[data-entered] .work__category {
+    animation: work-cover-in 450ms ease-out both;
+  }
+
+  .work__grid[data-entered] .work__category:nth-child(3n + 2) {
+    animation-delay: 55ms;
+  }
+
+  .work__grid[data-entered] .work__category:nth-child(3n) {
+    animation-delay: 110ms;
+  }
+}
+
+@keyframes work-cover-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 54rem) {
+  .work__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 34rem) {
+  .work__grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,101 @@
+body:has(.work-dialog[open]) {
+  overflow: hidden;
+}
+
+.work-dialog[open] {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.work-dialog::backdrop {
+  background: transparent;
+}
+
+.work-dialog__scrim {
+  position: absolute;
+  inset: 0;
+  background: #120f17d9;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.work-dialog__panel {
+  position: relative;
+  width: min(100%, 75rem);
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border: 1px solid #e3c9ae4a;
+  border-radius: 1.125rem;
+  background: #23191c;
+  box-shadow: 0 12px 36px #0007;
+  will-change: transform;
+}
+
+.work-dialog__title {
+  margin: 0 2.75rem 0.5rem;
+  font-size: clamp(1rem, 2.2vw, 1.65rem);
+  text-align: center;
+}
+
+.work-dialog__stage {
+  position: relative;
+  height: clamp(13rem, 53svh, 30rem);
+}
+
+.work-dialog__stage .circular-carousel__ring {
+  will-change: transform;
+}
+
+.work-dialog__stage .circular-carousel__stage {
+  transition: none;
+}
+
+.work-dialog__button {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid #e3c9ae66;
+  border-radius: 50%;
+  background: #120f17de;
+  color: var(--ink);
+  font: 500 1.4rem/1 Arial, sans-serif;
+  cursor: pointer;
+}
+
+.work-dialog__button:hover {
+  background: #512c22;
+}
+
+.work-dialog__close { top: 0.65rem; right: 0.65rem; }
+.work-dialog__previous { top: 50%; left: 0; translate: 0 -50%; }
+.work-dialog__next { top: 50%; right: 0; translate: 0 -50%; }
+
+.work-dialog--enlarged .work-dialog__panel {
+  width: min(100%, 1280px, 145svh);
+}
+
+.work-dialog__image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.work-dialog__enlarged {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
