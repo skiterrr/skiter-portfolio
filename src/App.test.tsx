@@ -15,8 +15,10 @@ test('renders the hero, linked client profiles and work categories', () => {
 
   const clients = within(screen.getByRole('region', { name: 'Clients' }));
   expect(clients.getByText("Creators I've made thumbnails for")).toBeInTheDocument();
-  expect(clients.getByRole('region', { name: 'Client profiles' })).toHaveAttribute('data-shape', 'panorama');
-  expect(clients.getByRole('link', { name: 'AsianJeff, 1.52M subscribers, 1 of 12' })).toHaveAttribute('href', 'https://www.youtube.com/@realasianjeff');
+  const clientProfiles = clients.getByRole('region', { name: 'Client profiles' });
+  expect(clientProfiles).toHaveAttribute('data-shape', 'panorama');
+  expect(clients.getByRole('link', { name: 'AsianJeff, 1.52M subscribers, 1 of 13' })).toHaveAttribute('href', 'https://www.youtube.com/@realasianjeff');
+  expect(clientProfiles.querySelector('a[aria-label^="Pollo, 190K subscribers"]')).toHaveAttribute('href', 'https://www.youtube.com/@pollofn1');
 
   const work = within(screen.getByRole('region', { name: 'My Work' }));
   expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '#work');

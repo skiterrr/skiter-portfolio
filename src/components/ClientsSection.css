@@ -49,7 +49,7 @@
   gap: 12px;
   padding: 10px;
   border-radius: var(--pc-radius);
-  background: linear-gradient(155deg, #332621, #1d171b 75%);
+  background: var(--client-card-background);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -88,7 +88,7 @@
 }
 
 .clients .profile-card--stacked .profile-card__rim {
-  box-shadow: inset 0 0 0 1px #f2bb8d66, inset 0 0 12px #b4603524;
+  box-shadow: var(--client-card-rim);
 }
 
 .profile-card__placeholder {

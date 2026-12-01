@@ -43,15 +43,11 @@
   margin-top: clamp(0.75rem, 2vw, 1.5rem);
 }
 
-.achievements__glass.glass-surface {
+.achievements__card {
   min-width: 0;
-  border: 1px solid #ffbe922e;
-  background-color: #2d19183d;
-}
-
-.achievements__glass > .glass-surface__content {
-  align-items: stretch;
-  padding: 0;
+  border-radius: 14px;
+  background: var(--client-card-background);
+  box-shadow: var(--client-card-rim);
 }
 
 .achievements__metric {
@@ -100,7 +96,7 @@
   height: auto;
   aspect-ratio: 1;
   flex: none;
-  border-radius: 0.85rem;
+  border-radius: 9px;
   object-fit: cover;
 }
 

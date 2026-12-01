@@ -7,10 +7,25 @@ import client5 from './clients/Leven2k 22k @NothingButFN.jpg';
 import client6 from './clients/Lucky Chamu 670k @LuckyChamuu.jpg';
 import client7 from './clients/Peterbot 1m @PeterbotFN.jpg';
 import client8 from './clients/Pinq 111k @PinqUK.jpg';
-import client9 from './clients/Pxlarized 500k @pxlarized1529.jpg';
+import polloAvatar from './clients/Pollo 190k @pollofn1.jpg';
+import pxlarizedAvatar from './clients/Pxlarized 500k @pxlarized1529.jpg';
 import client10 from './clients/Queasy 104k @Queasyfn.jpg';
 import client11 from './clients/Reet 491k @Reetlol.jpg';
 import client12 from './clients/Repullze 117k @Repullze.jpg';
+
+export const polloClient = {
+  src: polloAvatar,
+  title: 'Pollo',
+  subtitle: '190K subscribers',
+  href: 'https://www.youtube.com/@pollofn1',
+};
+
+export const pxlarizedClient = {
+  src: pxlarizedAvatar,
+  title: 'Pxlarized',
+  subtitle: '500K subscribers',
+  href: 'https://www.youtube.com/@pxlarized1529',
+};
 
 export const clients: CircularCarouselItem[] = [
   { src: client1, title: 'AsianJeff', subtitle: '1.52M subscribers', href: 'https://www.youtube.com/@realasianjeff' },
@@ -21,7 +36,8 @@ export const clients: CircularCarouselItem[] = [
   { src: client6, title: 'Lucky Chamu', subtitle: '670K subscribers', href: 'https://www.youtube.com/@LuckyChamuu' },
   { src: client7, title: 'Peterbot', subtitle: '1M subscribers', href: 'https://www.youtube.com/@PeterbotFN' },
   { src: client8, title: 'Pinq', subtitle: '111K subscribers', href: 'https://www.youtube.com/@PinqUK' },
-  { src: client9, title: 'Pxlarized', subtitle: '500K subscribers', href: 'https://www.youtube.com/@pxlarized1529' },
+  polloClient,
+  pxlarizedClient,
   { src: client10, title: 'Queasy', subtitle: '104K subscribers', href: 'https://www.youtube.com/@Queasyfn' },
   { src: client11, title: 'Reet', subtitle: '491K subscribers', href: 'https://www.youtube.com/@Reetlol' },
   { src: client12, title: 'Repullze', subtitle: '117K subscribers', href: 'https://www.youtube.com/@Repullze' },
