@@ -1,17 +1,17 @@
 import type { CircularCarouselItem } from '../components/react-bits/CircularCarousel';
-import client1 from './clients/AsianJeff 1.52m @realasianjeff.jpg';
-import client2 from './clients/Broken Crayons 12k @BROKENCRAYONSPod.jpg';
-import client3 from './clients/DestinysJesus 185k @DestinysJesus.jpg';
-import client4 from './clients/Fortnite Competitive 422k @FN_Competitive.jpg';
-import client5 from './clients/Leven2k 22k @NothingButFN.jpg';
-import client6 from './clients/Lucky Chamu 670k @LuckyChamuu.jpg';
-import client7 from './clients/Peterbot 1m @PeterbotFN.jpg';
-import client8 from './clients/Pinq 111k @PinqUK.jpg';
-import polloAvatar from './clients/Pollo 190k @pollofn1.jpg';
-import pxlarizedAvatar from './clients/Pxlarized 500k @pxlarized1529.jpg';
-import client10 from './clients/Queasy 104k @Queasyfn.jpg';
-import client11 from './clients/Reet 491k @Reetlol.jpg';
-import client12 from './clients/Repullze 117k @Repullze.jpg';
+import client1 from './clients/AsianJeff 1.52m @realasianjeff.webp';
+import client2 from './clients/Broken Crayons 12k @BROKENCRAYONSPod.webp';
+import client3 from './clients/DestinysJesus 185k @DestinysJesus.webp';
+import client4 from './clients/Fortnite Competitive 422k @FN_Competitive.webp';
+import client5 from './clients/Leven2k 22k @NothingButFN.webp';
+import client6 from './clients/Lucky Chamu 670k @LuckyChamuu.webp';
+import client7 from './clients/Peterbot 1m @PeterbotFN.webp';
+import client8 from './clients/Pinq 111k @PinqUK.webp';
+import polloAvatar from './clients/Pollo 190k @pollofn1.webp';
+import pxlarizedAvatar from './clients/Pxlarized 500k @pxlarized1529.webp';
+import client10 from './clients/Queasy 104k @Queasyfn.webp';
+import client11 from './clients/Reet 491k @Reetlol.webp';
+import client12 from './clients/Repullze 117k @Repullze.webp';
 
 export const polloClient = {
   src: polloAvatar,

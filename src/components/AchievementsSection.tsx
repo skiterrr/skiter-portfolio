@@ -11,17 +11,27 @@ const metrics = [
 ];
 
 const channels = [
-  { client: pxlarizedClient, start: 10, end: 500 },
-  { client: polloClient, start: 2, end: 190 },
+  {
+    client: pxlarizedClient,
+    start: 10,
+    end: 500,
+    trajectory: 'C 38 137, 54 136, 78 123 S 112 108, 145 108 S 187 94, 209 74 S 246 67, 270 64 S 307 61, 332 44 S 369 40, 390 36 S 414 28,',
+  },
+  {
+    client: polloClient,
+    start: 2,
+    end: 190,
+    trajectory: 'C 45 138, 65 134, 89 132 S 124 129, 148 119 S 174 102, 203 100 S 236 98, 261 94 S 295 87, 320 67 S 353 54, 373 51 S 409 46,',
+  },
 ];
 
-function GrowthChart({ client, start, end }: (typeof channels)[number]) {
+function GrowthChart({ client, start, end, trajectory }: (typeof channels)[number]) {
   const fillId = useId();
   const baseline = 140;
   const endY = 14;
   const startY = baseline - (baseline - endY) * (start / end);
   // The curve connects the two known totals without adding intermediate observations.
-  const curve = `M8 ${startY} C 240 ${startY}, 305 92, 432 ${endY}`;
+  const curve = `M8 ${startY} ${trajectory} 432 ${endY}`;
 
   return (
     <figure className="achievements__channel achievements__card">
@@ -36,8 +46,8 @@ function GrowthChart({ client, start, end }: (typeof channels)[number]) {
       <svg className="achievements__chart" viewBox="0 0 440 150" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
-            <stop stopColor="#f58b49" stopOpacity="0.22" />
-            <stop offset="1" stopColor="#f58b49" stopOpacity="0.02" />
+            <stop stopColor="#ff862f" stopOpacity="0.34" />
+            <stop offset="1" stopColor="#ff862f" stopOpacity="0.02" />
           </linearGradient>
         </defs>
         <path d={`${curve} V${baseline} H8 Z`} fill={`url(#${fillId})`} />

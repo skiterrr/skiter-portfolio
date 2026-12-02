@@ -1,0 +1,107 @@
+.contact {
+  padding: clamp(3.5rem, 7vw, 7rem) clamp(1rem, 5vw, 5rem) clamp(4.5rem, 9vw, 9rem);
+  scroll-margin-top: clamp(4.5rem, calc(7rem - 2vw), 6.5rem);
+  text-align: center;
+  background:
+    linear-gradient(to bottom, var(--section-bg), transparent var(--section-fade), transparent calc(100% - var(--section-fade)), var(--section-bg)),
+    radial-gradient(ellipse at 82% 20%, #682814, transparent 63%),
+    radial-gradient(ellipse at 48% 70%, #31201e, var(--section-bg) 80%);
+}
+
+.hero__title.contact__title {
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+  font-size: clamp(2rem, min(7.4vw, 11svh), 6rem);
+}
+
+.contact__card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  max-width: 78rem;
+  margin: clamp(1.75rem, 4.5vw, 4rem) auto 0;
+  padding: clamp(1.5rem, 4.5vw, 4rem);
+  border-radius: 14px;
+  background: var(--client-card-background);
+  box-shadow: var(--client-card-rim);
+  text-align: left;
+}
+
+.contact__copy {
+  display: grid;
+  align-content: center;
+  gap: 0.7rem;
+  font-size: clamp(1.3rem, 2.7vw, 2.8rem);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.13;
+}
+
+.contact__copy p {
+  margin: 0;
+}
+
+.contact__copy p:nth-child(2) {
+  color: #ffbc8e;
+}
+
+.contact__copy p:last-child {
+  margin-top: 0.45rem;
+  color: #ead6c7;
+  font-size: clamp(0.95rem, 1.65vw, 1.3rem);
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.55;
+}
+
+.contact__methods {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0 clamp(1rem, 3vw, 2.75rem);
+  border-inline-start: 1px solid #f2bb8d33;
+  list-style: none;
+}
+
+.contact__methods li + li {
+  border-top: 1px solid #f2bb8d26;
+}
+
+.contact__method {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0.25rem;
+  color: var(--ink);
+  font-size: clamp(0.875rem, 1.35vw, 1.1rem);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.contact__method span {
+  color: #ead6c7;
+  overflow-wrap: anywhere;
+  text-align: right;
+  justify-self: end;
+  min-width: 0;
+  max-width: 100%;
+}
+
+a.contact__method:hover span,
+a.contact__method:focus-visible span {
+  color: #ffbc8e;
+}
+
+@media (max-width: 47rem) {
+  .contact__card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact__methods {
+    padding: 0.75rem 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid #f2bb8d33;
+  }
+}

@@ -1,0 +1,32 @@
+.about {
+  padding: clamp(3.5rem, 7vw, 7rem) clamp(1.25rem, 5vw, 5rem) clamp(4.5rem, 9vw, 9rem);
+  text-align: center;
+  scroll-margin-top: clamp(4.5rem, calc(7rem - 2vw), 6.5rem);
+  background:
+    linear-gradient(to bottom, var(--section-bg), transparent var(--section-fade), transparent calc(100% - var(--section-fade)), var(--section-bg)),
+    radial-gradient(ellipse at 50% 86%, #2a1a19, var(--section-bg) 78%);
+}
+
+.about__copy {
+  display: grid;
+  gap: clamp(1rem, 2.35vw, 1.65rem);
+  max-width: 62ch;
+  margin: clamp(1.75rem, 4vw, 3.35rem) auto 0;
+  color: #ead6c7;
+  font-size: clamp(1rem, 1.55vw, 1.25rem);
+  line-height: 1.72;
+  text-align: left;
+}
+
+.about__copy p {
+  margin: 0;
+}
+
+.about__copy strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.about__copy .about__closing strong {
+  color: #ffbc8e;
+}

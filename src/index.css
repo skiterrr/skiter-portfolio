@@ -1,5 +1,7 @@
 :root {
   --ink: #fff2e4;
+  --section-bg: #120f17;
+  --section-fade: clamp(3rem, 9vw, 8rem);
   --client-card-background: linear-gradient(155deg, #332621, #1d171b 75%);
   --client-card-rim: inset 0 0 0 1px #f2bb8d66, inset 0 0 12px #b4603524;
   color: var(--ink);

@@ -2,7 +2,7 @@
   padding: clamp(3.75rem, 6vw, 6rem) clamp(1rem, 5vw, 5rem) clamp(4rem, 7vw, 7rem);
   scroll-margin-top: clamp(4.5rem, calc(7rem - 2vw), 6.5rem);
   background:
-    linear-gradient(to bottom, #120f17, transparent clamp(3rem, 8vw, 6rem)),
+    linear-gradient(to bottom, var(--section-bg), transparent var(--section-fade), transparent calc(100% - var(--section-fade)), var(--section-bg)),
     radial-gradient(ellipse at 96% 0%, #c34c16 0%, #682814 23%, transparent 61%),
     radial-gradient(ellipse at 45% 72%, #34201e 0%, #120f17 78%);
 }

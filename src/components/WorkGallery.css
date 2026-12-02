@@ -58,6 +58,12 @@ body:has(.work-dialog[open]) {
   transition: none;
 }
 
+@media (max-width: 34rem) {
+  .work-dialog__stage {
+    height: clamp(10.5rem, 50vw, 17rem);
+  }
+}
+
 .work-dialog__button {
   position: absolute;
   z-index: 1;

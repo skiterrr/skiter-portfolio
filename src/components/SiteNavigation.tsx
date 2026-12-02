@@ -7,8 +7,8 @@ const navigationItems = [
   { label: 'Work', href: '#work' },
   { label: 'Clients', href: '#clients' },
   { label: 'Achievements', href: '#achievements' },
-  { label: 'About' },
-  { label: 'Contact' },
+  { label: 'About', href: '#about' },
+  { label: 'Contact', href: '#contact' },
 ];
 
 function SiteNavigation() {

@@ -25,6 +25,7 @@ export interface CircularCarouselProps {
   gap?: number;
   curve?: number;
   flatCards?: boolean;
+  threeCardView?: boolean;
   tilt?: number;
   perspective?: number;
   fitPanorama?: boolean;
@@ -118,6 +119,7 @@ interface CarouselState {
 interface Settings {
   count: number;
   step: number;
+  threeCardView: boolean;
   radius: number;
   layout: Layout;
   axis: 'x' | 'y';
@@ -276,7 +278,10 @@ const SWAP_SPREAD = 420;
 const TO_RAD = Math.PI / 180;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-const wrap = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 180;
+const wrap = (degrees: number, period = 360) => {
+  const half = period / 2;
+  return (((degrees + half) % period + period) % period) - half;
+};
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
 const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
 
@@ -337,6 +342,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
   gap = 25,
   curve,
   flatCards = false,
+  threeCardView = false,
   tilt,
   perspective,
   fitPanorama = false,
@@ -377,15 +383,18 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
   const cardW = Math.max(40, cardWidth);
   const cardH = cardW / clamp(aspectRatio, 0.2, 5);
   const along = axis === 'x' ? cardH : cardW;
-  const step = 360 / count;
+  const windowedCylinder = threeCardView && shape === 'cylinder' && count > 3;
+  // Keep the same front arc and card size even when galleries contain more images.
+  const ringSlots = windowedCylinder ? 10 : count;
+  const step = 360 / ringSlots;
 
   const radius = useMemo(() => {
-    const n = Math.max(count, 3);
+    const n = Math.max(ringSlots, 3);
     const pitch = (along + gap) * layout.spread;
     const chord = pitch / (2 * Math.sin(Math.PI / n));
     const arc = (n * pitch) / (2 * Math.PI);
     return Math.max(chord + (arc - chord) * curveValue, along * 0.6);
-  }, [count, along, gap, curveValue, layout.spread]);
+  }, [ringSlots, along, gap, curveValue, layout.spread]);
 
   const tiles = useMemo<Tile[]>(() => {
     const total = !flatCards && curveValue > 0.001 ? TILES : 1;
@@ -450,6 +459,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
   const settings: Settings = {
     count,
     step,
+    threeCardView: windowedCylinder,
     radius,
     layout,
     axis,
@@ -491,6 +501,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
   const listRef = useRef(list);
   listRef.current = list;
   const itemsKey = JSON.stringify(incoming.map(({ src, href, alt, title, subtitle }) => [src, href, alt, title, subtitle]));
+  const deferImagePreload = windowedCylinder || Boolean(renderItem);
 
   useEffect(() => {
     let cancelled = false;
@@ -502,7 +513,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
       setLeaving(null);
       setList(next);
     }
-    const sources = next.slice(0, 16).flatMap(item => item.src ? [item.src] : []);
+    const sources = deferImagePreload ? [] : next.slice(0, 16).flatMap(item => item.src ? [item.src] : []);
     const onReady = () => {
       if (cancelled || settled) return;
       settled = true;
@@ -552,7 +563,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [itemsKey]);
+  }, [deferImagePreload, itemsKey]);
 
   useEffect(() => {
     if (!leaving) return undefined;
@@ -739,7 +750,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
       }
       const angle = state.angle + spinOffset;
       const R = s.radius * swell;
-      const staticCards = !state.intro && !s.stretch && !s.depthFade && !s.fitPanorama &&
+      const staticCards = !s.threeCardView && !state.intro && !s.stretch && !s.depthFade && !s.fitPanorama &&
         !s.layout.inward && !s.layout.billboard;
 
       if (s.axis === 'x') {
@@ -763,6 +774,22 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
         const card = cardRefs.current[index];
         if (!card) continue;
         const base = index * s.step;
+        if (s.threeCardView) {
+          // Reuse the front arc for each lap. Fade cards before they leave it.
+          const offset = wrap(base + angle, s.count * s.step);
+          const opacity = clamp((1.8 - Math.abs(offset / s.step)) / 0.65, 0, 1);
+          if (opacity === 0) {
+            if (card.style.visibility !== 'hidden') card.style.visibility = 'hidden';
+            continue;
+          }
+          if (card.style.visibility) card.style.visibility = '';
+          const alpha = String(Math.round(opacity * 1000) / 1000);
+          if (card.style.opacity !== alpha) card.style.opacity = alpha;
+          const bearing = Math.round((offset - angle) / s.step) * s.step;
+          const transform = `rotateY(${bearing}deg) translateZ(${R}px)`;
+          if (card.style.transform !== transform) card.style.transform = transform;
+          continue;
+        }
         const world = wrap(base + angle);
         const mod = introCard(elapsed, base);
         const r = R * mod.radius;
@@ -898,7 +925,8 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
     const state = stateRef.current;
     const s = settingsRef.current;
     let target = -index * s.step;
-    target += 360 * Math.round((state.angle - target) / 360);
+    const period = s.step * s.count;
+    target += period * Math.round((state.angle - target) / period);
     state.target = target;
     state.holdUntil = performance.now() + 2800;
     wakeRef.current();
@@ -1051,7 +1079,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
   const current = list[active] || list[0];
   const label = current ? current.title || current.alt || `Image ${active + 1}` : '';
 
-  const renderTile = useCallback((item: CircularCarouselItem, tile: Tile, back: boolean, index: number) => {
+  const renderTile = useCallback((item: CircularCarouselItem, tile: Tile, back: boolean, index: number, loadImage: boolean) => {
     const strip = back ? tile.total - 1 - tile.index : tile.index;
     const first = strip === 0;
     const last = strip === tile.total - 1;
@@ -1076,7 +1104,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
       renderItem ? (
         <div className={className} style={style}>{renderItem(entry, index)}</div>
       ) : (
-        <img className={className} src={entry.src} alt="" draggable={false} decoding="async" style={style} />
+        <img className={className} src={loadImage ? entry.src : undefined} alt="" draggable={false} decoding="async" style={style} />
       );
     return (
       <div
@@ -1105,8 +1133,12 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
     );
   }, [along, axis, cardH, cardW, leaving, renderItem]);
 
+  const imageCenter = windowedCylinder ? active : 0;
   const cards = useMemo(() => list.map((item, index) => {
     const Card = item.href ? 'a' : 'div';
+    const opensNewTab = /^https?:\/\//i.test(item.href ?? '');
+    const distance = Math.abs(index - imageCenter);
+    const loadImage = !windowedCylinder || Math.min(distance, count - distance) <= 2;
     return (
       <Card
         key={index}
@@ -1116,16 +1148,18 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
         className="circular-carousel__card"
         data-cc-index={index}
         href={item.href}
+        target={opensNewTab ? '_blank' : undefined}
+        rel={opensNewTab ? 'noopener noreferrer' : undefined}
         tabIndex={item.href ? -1 : undefined}
         role={item.href ? undefined : 'group'}
         aria-roledescription="slide"
         aria-label={[item.title || item.alt || `Image ${index + 1}`, item.subtitle, `${index + 1} of ${count}`].filter(Boolean).join(', ')}
       >
-        {tiles.map(tile => renderTile(item, tile, false, index))}
-        {!flatCards && layout.backfaces && tiles.map(tile => renderTile(item, tile, true, index))}
+        {tiles.map(tile => renderTile(item, tile, false, index, loadImage))}
+        {!flatCards && layout.backfaces && tiles.map(tile => renderTile(item, tile, true, index, loadImage))}
       </Card>
     );
-  }), [count, flatCards, layout.backfaces, list, renderTile, tiles]);
+  }), [count, flatCards, imageCenter, layout.backfaces, list, renderTile, tiles, windowedCylinder]);
 
   return (
     <div

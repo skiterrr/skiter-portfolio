@@ -43,6 +43,7 @@ export interface FlexCarouselProps extends Partial<PresetValues> {
   focusOnClick?: boolean;
   autoplay?: boolean;
   interval?: number;
+  lazyImages?: boolean;
   captions?: boolean;
   captureWheel?: boolean;
   onChange?: (index: number, item: FlexCarouselItem) => void;
@@ -61,6 +62,7 @@ interface Settings extends PresetValues {
   focusOnClick: boolean;
   autoplay: boolean;
   interval: number;
+  lazyImages: boolean;
   captureWheel: boolean;
 }
 
@@ -69,11 +71,13 @@ interface Slot {
   index: number;
   texture: Texture;
   aspect: number;
+  requested: boolean;
   loaded: boolean;
   failed: boolean;
   ready: number;
   color: number[];
   image: number[];
+  load: () => void;
   dispose: () => void;
 }
 
@@ -399,6 +403,7 @@ const FlexCarousel = ({
   focusOnClick = true,
   autoplay = false,
   interval = 4,
+  lazyImages = false,
   captions = true,
   captureWheel = true,
   onChange,
@@ -413,6 +418,7 @@ const FlexCarousel = ({
   const callbacksRef = useRef<Callbacks>({ onChange, onSelect });
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [hasWebGL, setHasWebGL] = useState<boolean | null>(null);
   const [focusOpen, setFocusOpen] = useState(false);
 
   const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
@@ -445,6 +451,7 @@ const FlexCarousel = ({
       focusOnClick,
       autoplay,
       interval,
+      lazyImages,
       captureWheel
     };
     engineRef.current?.wake();
@@ -460,7 +467,10 @@ const FlexCarousel = ({
 
     const carouselCanvas = document.createElement('canvas');
     const contextOptions = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false };
-    if (!carouselCanvas.getContext('webgl2', contextOptions)) return undefined;
+    if (!carouselCanvas.getContext('webgl2', contextOptions)) {
+      setHasWebGL(false);
+      return undefined;
+    }
 
     const renderer = new Renderer({
       canvas: carouselCanvas,
@@ -469,9 +479,11 @@ const FlexCarousel = ({
     });
     const gl = renderer.gl;
     if (!renderer.isWebgl2) {
+      setHasWebGL(false);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       return undefined;
     }
+    setHasWebGL(true);
     gl.clearColor(0, 0, 0, 0);
     const canvas = gl.canvas;
     canvas.style.display = 'block';
@@ -595,12 +607,14 @@ const FlexCarousel = ({
         item,
         index,
         texture,
-        aspect: 0.8,
+        aspect: settingsRef.current?.lazyImages ? 16 / 9 : 0.8,
+        requested: false,
         loaded: false,
         failed: false,
         ready: 0,
         color: [0.5, 0.5, 0.5],
         image: [1, 1],
+        load: () => {},
         dispose: () => {}
       };
       const image = new Image();
@@ -641,7 +655,11 @@ const FlexCarousel = ({
         dirty = true;
         start();
       };
-      image.src = item.src;
+      slot.load = () => {
+        if (slot.requested) return;
+        slot.requested = true;
+        image.src = item.src;
+      };
       slot.dispose = () => {
         image.onload = null;
         image.onerror = null;
@@ -863,8 +881,14 @@ const FlexCarousel = ({
       }
       layout = m;
 
+      // Load the cards in view and the next card just beyond either edge.
+      slots.forEach((slot, index) => {
+        const distance = Math.abs(wrap(m.centers[index] - pos, m.loop));
+        if (!s.lazyImages || distance <= width / 2 + m.widths[index] * 1.5 + m.gap) slot.load();
+      });
+
       if (!introState.running && !introState.done) {
-        const allSettled = slots.every(slot => slot.loaded || slot.failed);
+        const allSettled = slots.every(slot => !slot.requested || slot.loaded || slot.failed);
         if (allSettled || now - introState.readyAt > 3500) {
           goal = snapPoint(m, goal);
           pos = goal;
@@ -1379,11 +1403,12 @@ const FlexCarousel = ({
       role="region"
       aria-roledescription="carousel"
       aria-label="Image carousel"
+      data-capture-wheel={captureWheel ? '' : undefined}
       tabIndex={revealed ? 0 : -1}
     >
       {!revealed && (
         <div className="flex-carousel__fallback" role="group" aria-label="Scroll through thumbnails" tabIndex={0}>
-          {list.map((item, index) => (
+          {(lazyImages && hasWebGL !== false ? list.slice(0, 5) : list).map((item, index) => (
             <img
               key={item.src}
               src={item.src}

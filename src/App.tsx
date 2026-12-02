@@ -1,8 +1,10 @@
 import '@fontsource-variable/montserrat';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { heroThumbnails } from './assets/heroThumbnails';
+import { AboutSection } from './components/AboutSection';
 import { AchievementsSection } from './components/AchievementsSection';
 import { ClientsSection } from './components/ClientsSection';
+import { ContactSection } from './components/ContactSection';
 import { WorkSection } from './components/WorkSection';
 import FlexCarousel from './components/react-bits/FlexCarousel';
 import Grainient from './components/react-bits/Grainient';
@@ -76,6 +78,9 @@ function App() {
               gap={16}
               radius={10}
               intro="none"
+              autoplay
+              interval={3}
+              lazyImages
               captions={false}
               captureWheel={false}
             />
@@ -105,18 +110,32 @@ function App() {
                   glow={2}
                   followMouse
                   proximity={250}
-                  onClick={() => console.log('clicked')}
+                  onClick={() => {
+                    if (window.location.hash === '#work') {
+                      document.getElementById('work')?.scrollIntoView();
+                    } else {
+                      window.location.hash = '#work';
+                    }
+                  }}
               >
                 My Work
               </SpecularButton>
-              <span className="hero-contact" role="link" aria-disabled="true">Get in touch</span>
+              <a className="hero-contact link-lift" href="#contact">Get in touch</a>
             </div>
           </div>
         </section>
       </div>
-      <ClientsSection />
       <WorkSection />
+      <ClientsSection />
       <AchievementsSection />
+      <AboutSection />
+      <ContactSection />
+      <footer className="site-footer" role="contentinfo">
+        <div className="site-footer__inner">
+          <small>© 2026 Skiter</small>
+          <a className="site-footer__top link-lift" href="#home">Back to top</a>
+        </div>
+      </footer>
     </main>
   );
 }

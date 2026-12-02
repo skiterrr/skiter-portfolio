@@ -103,6 +103,7 @@ function WorkGallery({ category, onClose }: { category: WorkCategory; onClose: (
             fadeColor="#411f0f"
             cornerRadius={14}
             flatCards
+            threeCardView
             depthFade={0}
             stretch={0}
             parallax={0}

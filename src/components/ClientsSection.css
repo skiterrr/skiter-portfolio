@@ -1,6 +1,8 @@
 .clients {
   padding-block: clamp(3.5rem, 7vw, 7rem) clamp(2rem, 5vw, 5rem);
-  background: radial-gradient(ellipse at 50% 65%, #351e1a, #120f17 75%);
+  background:
+    linear-gradient(to bottom, var(--section-bg), transparent var(--section-fade), transparent calc(100% - var(--section-fade)), var(--section-bg)),
+    radial-gradient(ellipse at 50% 65%, #351e1a, var(--section-bg) 75%);
   text-align: center;
   scroll-margin-top: clamp(1rem, calc(5rem - 4vw), 4rem);
 }

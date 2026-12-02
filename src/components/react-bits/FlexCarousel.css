@@ -8,8 +8,11 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior: contain;
   outline: none;
+}
+
+.flex-carousel[data-capture-wheel] {
+  overscroll-behavior: contain;
 }
 
 .flex-carousel[data-hover='open'] {
