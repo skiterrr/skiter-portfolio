@@ -246,8 +246,18 @@ a.link-lift:is(:hover, :focus-visible)::after,
 
 @media (max-width: 42rem) {
   .nav-links {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex-wrap: wrap;
+    column-gap: clamp(0.5rem, 3vw, 1.25rem);
+  }
+
+  .nav-links::before {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .nav-links__item:nth-child(n + 4) {
+    order: 2;
   }
 
   .nav-links__item > a {

@@ -608,14 +608,16 @@ const Grainient = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!settingsRef.current.interactive) return;
       locate(event);
       if (pointer.inside || trail.length) wake();
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      locate(event);
       const s = settingsRef.current;
-      if (!pointer.inside || !s.clickSwirl || reduce) return;
+      if (!s.clickSwirl || reduce) return;
+      locate(event);
+      if (!pointer.inside) return;
       spins.unshift({
         x: (pointer.x - 0.5) * (view.width / view.height),
         y: pointer.y - 0.5,

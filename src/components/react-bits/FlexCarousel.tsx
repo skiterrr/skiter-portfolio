@@ -220,7 +220,7 @@ const BEND_PRESETS: Record<BendPreset, PresetValues> = {
 
 const FIT_ASPECT: Record<string, number> = { portrait: 0.75, square: 1, landscape: 4 / 3 };
 const TAPS = 12;
-const PIXEL_BUDGET = 4.5e6;
+const PIXEL_BUDGET = 1.25e6;
 const INTRO_DURATION: Record<string, number> = { rise: 2.1, bloom: 1.6, spin: 2.2, deal: 1.5, fade: 0.35 };
 
 const wrap = (value: number, size: number) => ((((value + size / 2) % size) + size) % size) - size / 2;
@@ -569,6 +569,7 @@ const FlexCarousel = ({
     let activeIndex = -1;
     let interactedAt = -Infinity;
     let autoplayAt = performance.now();
+    let autoplayTimer: number | undefined;
     let hasFocus = false;
     let deform = 0;
     let deformVel = 0;
@@ -949,9 +950,10 @@ const FlexCarousel = ({
         else focus.pending = -1;
       }
 
-      if (
+      const canAutoplay =
         s.autoplay &&
         !reducedMotion &&
+        n > 1 &&
         introState.done &&
         focus.target === 0 &&
         focus.t < 0.01 &&
@@ -959,14 +961,12 @@ const FlexCarousel = ({
         !pointer.down &&
         !hasFocus &&
         mode === 'spring' &&
-        Math.abs(goal - pos) < 1 &&
-        now - interactedAt > 3000 &&
-        now - autoplayAt > s.interval * 1000
-      ) {
+        Math.abs(goal - pos) < 1;
+      const nextAutoplay = Math.max(autoplayAt + s.interval * 1000, interactedAt + 3000);
+      if (canAutoplay && now >= nextAutoplay) {
         autoplayAt = now;
         step(m, 1);
       }
-      if (s.autoplay && !reducedMotion) animating = true;
 
       const travel = Math.abs(pos - lastPos) / dt;
       lastPos = pos;
@@ -1136,11 +1136,18 @@ const FlexCarousel = ({
         else container.removeAttribute('data-hover');
       }
 
-      if (visible && (animating || waiting || dirty || pointer.down)) raf = requestAnimationFrame(frame);
+      if (visible && !document.hidden) {
+        if (!raf && (animating || waiting || dirty || pointer.down || mode === 'wheel')) {
+          raf = requestAnimationFrame(frame);
+        } else if (!raf && canAutoplay) {
+          autoplayTimer = window.setTimeout(start, Math.max(1, nextAutoplay - now));
+        }
+      }
     };
 
     const start = () => {
-      if (raf || !visible || !alive) return;
+      window.clearTimeout(autoplayTimer);
+      if (raf || !visible || !alive || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
@@ -1330,12 +1337,20 @@ const FlexCarousel = ({
 
     const onFocus = () => {
       hasFocus = true;
+      window.clearTimeout(autoplayTimer);
     };
     const onBlur = () => {
       hasFocus = false;
+      start();
     };
     const onVisibility = () => {
-      if (!document.hidden) start();
+      if (document.hidden) {
+        window.clearTimeout(autoplayTimer);
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else {
+        start();
+      }
     };
 
     container.addEventListener('pointerdown', onPointerDown);
@@ -1353,6 +1368,10 @@ const FlexCarousel = ({
     resizeObserver.observe(container);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (!visible) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
       start();
     });
     intersectionObserver.observe(container);
@@ -1372,6 +1391,7 @@ const FlexCarousel = ({
       alive = false;
       visible = false;
       engineRef.current = null;
+      window.clearTimeout(autoplayTimer);
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();

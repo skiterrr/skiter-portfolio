@@ -109,6 +109,7 @@ interface CarouselState {
   suppressClick: boolean;
   wheelTimer: ReturnType<typeof setTimeout> | undefined;
   fit: number;
+  singleCard: boolean;
   panoramaWidth: number;
   panoramaHeight: number;
   shift: number;
@@ -449,6 +450,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
     suppressClick: false,
     wheelTimer: undefined,
     fit: 1,
+    singleCard: false,
     panoramaWidth: 0,
     panoramaHeight: 0,
     shift: 0,
@@ -588,6 +590,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
       const s = settingsRef.current;
       const rect = root.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      state.singleCard = s.threeCardView && getComputedStyle(root).getPropertyValue('--cc-fit-single').trim() === '1';
       const room = s.captions ? CAPTION_SPACE : 0;
       const width = rect.width * 0.94;
       const height = (rect.height - room) * 0.92;
@@ -608,8 +611,9 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
           [-s.cardW / 2, s.cardH / 2],
           [s.cardW / 2, s.cardH / 2]
         ];
-        const limit = s.layout.window ? s.layout.window * s.step : 180;
-        for (let a = -limit; a <= limit; a += limit / 24) {
+        const limit = state.singleCard ? 0 : s.layout.window ? s.layout.window * s.step : 180;
+        for (let sample = 0; sample <= (limit ? 48 : 0); sample++) {
+          const a = (sample / 24 - 1) * limit;
           for (const [cx, cy] of corners) {
             let p: Vec3;
             if (s.axis === 'x') {
@@ -777,7 +781,9 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
         if (s.threeCardView) {
           // Reuse the front arc for each lap. Fade cards before they leave it.
           const offset = wrap(base + angle, s.count * s.step);
-          const opacity = clamp((1.8 - Math.abs(offset / s.step)) / 0.65, 0, 1);
+          const opacity = state.singleCard
+            ? clamp((0.95 - Math.abs(offset / s.step)) / 0.24, 0, 1)
+            : clamp((1.8 - Math.abs(offset / s.step)) / 0.65, 0, 1);
           if (opacity === 0) {
             if (card.style.visibility !== 'hidden') card.style.visibility = 'hidden';
             continue;

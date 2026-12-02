@@ -47,7 +47,17 @@ function App() {
     <main>
       <div className="portfolio" id="home">
         <div className="hero-backdrop" aria-hidden="true">
-          <Grainient colors={emberColors} grainAmount={0.08} grainSize={1.2} />
+          <Grainient
+            colors={emberColors}
+            grainAmount={0.08}
+            grainSize={1.2}
+            speed={0}
+            grainAnimated={false}
+            interactive={false}
+            clickSwirl={false}
+            intro={false}
+            dpr={1}
+          />
         </div>
         <SiteNavigation />
         <section className="hero" aria-labelledby="hero-title">

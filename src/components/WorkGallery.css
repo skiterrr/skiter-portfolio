@@ -60,7 +60,12 @@ body:has(.work-dialog[open]) {
 
 @media (max-width: 34rem) {
   .work-dialog__stage {
-    height: clamp(10.5rem, 50vw, 17rem);
+    height: calc((100vw - 3rem) * 9 / 16 + 3.75rem);
+  }
+
+  .work-dialog__stage .circular-carousel {
+    --cc-fit-single: 1;
+    height: calc(100% - 3.25rem);
   }
 }
 
@@ -86,6 +91,15 @@ body:has(.work-dialog[open]) {
 .work-dialog__close { top: 0.65rem; right: 0.65rem; }
 .work-dialog__previous { top: 50%; left: 0; translate: 0 -50%; }
 .work-dialog__next { top: 50%; right: 0; translate: 0 -50%; }
+
+@media (max-width: 34rem) {
+  .work-dialog__previous,
+  .work-dialog__next {
+    top: auto;
+    bottom: 0;
+    translate: none;
+  }
+}
 
 .work-dialog--enlarged .work-dialog__panel {
   width: min(100%, 1280px, 145svh);
