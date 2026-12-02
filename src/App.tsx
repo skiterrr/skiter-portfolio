@@ -11,6 +11,7 @@ import Grainient from './components/react-bits/Grainient';
 import SpecularButton from './components/react-bits/SpecularButton';
 import SplitText from './components/react-bits/SplitText';
 import { SiteNavigation } from './components/SiteNavigation';
+import { handleSectionLink, scrollToSection } from './sectionNavigation';
 import './App.css';
 
 const emberColors = ['#120f17', '#2a0f0a', '#9a3412', '#f97316', '#fed7aa'];
@@ -120,17 +121,11 @@ function App() {
                   glow={2}
                   followMouse
                   proximity={250}
-                  onClick={() => {
-                    if (window.location.hash === '#work') {
-                      document.getElementById('work')?.scrollIntoView();
-                    } else {
-                      window.location.hash = '#work';
-                    }
-                  }}
+                  onClick={() => scrollToSection('work')}
               >
                 My Work
               </SpecularButton>
-              <a className="hero-contact link-lift" href="#contact">Get in touch</a>
+              <a className="hero-contact link-lift" href="#contact" onClick={handleSectionLink}>Get in touch</a>
             </div>
           </div>
         </section>
@@ -143,7 +138,7 @@ function App() {
       <footer className="site-footer" role="contentinfo">
         <div className="site-footer__inner">
           <small>© 2026 Skiter</small>
-          <a className="site-footer__top link-lift" href="#home">Back to top</a>
+          <a className="site-footer__top link-lift" href="#home" onClick={handleSectionLink}>Back to top</a>
         </div>
       </footer>
     </main>

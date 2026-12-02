@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { handleSectionLink } from '../sectionNavigation';
 import { SharedLayoutBackground } from './motion/SharedLayoutBackground';
 import GlassSurface from './react-bits/GlassSurface';
 
@@ -48,7 +49,7 @@ function SiteNavigation() {
           <nav className="site-header__nav" aria-label="Main navigation">
             <SharedLayoutBackground>
               {navigationItems.map(({ label, href }) => href ? (
-                <a key={label} href={href}>{label}</a>
+                <a key={label} href={href} onClick={handleSectionLink}>{label}</a>
               ) : (
                 <span key={label} role="link" aria-disabled="true">{label}</span>
               ))}

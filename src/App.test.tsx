@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
 
 jest.mock('ogl', () => ({}));
@@ -25,4 +25,34 @@ test('renders the hero, linked client profiles and work categories', () => {
   expect(work.getAllByRole('heading', { level: 3 })).toHaveLength(6);
 
   canvasContext.mockRestore();
+});
+
+test('scrolls to sections without adding a fragment to the address', () => {
+  const canvasContext = jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const originalUrl = window.location.href;
+  render(<App />);
+
+  try {
+    window.history.replaceState(null, '', '/?ref=portfolio#about');
+    const destinations = [
+      [screen.getByRole('link', { name: 'Clients' }), 'clients'],
+      [screen.getByRole('link', { name: 'Work' }), 'work'],
+      [screen.getByRole('button', { name: 'My Work' }), 'work'],
+      [screen.getByRole('link', { name: 'Get in touch' }), 'contact'],
+      [screen.getByRole('link', { name: 'Back to top' }), 'home'],
+    ] as const;
+
+    for (const [control, id] of destinations) {
+      const section = document.getElementById(id)!;
+      section.scrollIntoView = jest.fn();
+
+      expect(fireEvent.click(control)).toBe(control.tagName === 'BUTTON');
+      expect(section.scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(window.location.search).toBe('?ref=portfolio');
+      expect(window.location.hash).toBe('');
+    }
+  } finally {
+    window.history.replaceState(null, '', originalUrl);
+    canvasContext.mockRestore();
+  }
 });
