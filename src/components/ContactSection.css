@@ -89,9 +89,56 @@
   max-width: 100%;
 }
 
-a.contact__method:hover span,
-a.contact__method:focus-visible span {
+.contact__method:hover span,
+.contact__method:focus-visible span {
   color: var(--accent);
+}
+
+.contact__copy-button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.contact__method-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.contact__method-icon {
+  flex: none;
+}
+
+.contact__external-icon {
+  opacity: 0;
+  transform: translateX(-3px);
+}
+
+.contact__method:is(:hover, :focus-visible) .contact__external-icon {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .contact__copy-icon {
+    opacity: 0;
+    transform: translateX(-3px);
+  }
+
+  .contact__copy-button:is(:hover, :focus-visible) .contact__copy-icon {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact__method-icon {
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
 }
 
 @media (max-width: 47rem) {

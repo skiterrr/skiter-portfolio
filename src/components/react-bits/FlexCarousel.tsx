@@ -255,7 +255,6 @@ uniform vec2 uImage;
 uniform float uRadius;
 uniform float uAlpha;
 uniform float uReady;
-uniform float uShift;
 uniform float uDpr;
 uniform vec3 uPlaceholder;
 in vec2 vUv;
@@ -273,14 +272,13 @@ void main() {
   vec2 local = vLocal / uSize + 0.5;
   float cardAspect = uSize.x / uSize.y;
   float imageAspect = uImage.x / max(uImage.y, 1.0);
-  vec2 scale = imageAspect > cardAspect ? vec2(cardAspect / imageAspect, 1.0) : vec2(1.0, imageAspect / cardAspect);
-  scale /= 1.08;
+  vec2 scale = vec2(max(cardAspect / imageAspect, 1.0), max(imageAspect / cardAspect, 1.0));
   vec2 uv = vec2(local.x, 1.0 - local.y);
   uv = (uv - 0.5) * scale + 0.5;
-  uv.x += uShift * (1.0 - scale.x) * 0.5;
-  vec3 image = texture(tMap, uv).rgb;
+  vec2 inside = step(vec2(0.0), uv) * step(uv, vec2(1.0));
+  vec3 image = texture(tMap, clamp(uv, 0.0, 1.0)).rgb;
   vec3 color = mix(uPlaceholder, image, uReady);
-  float alpha = mask * uAlpha;
+  float alpha = mask * uAlpha * mix(1.0, inside.x * inside.y, uReady);
   fragColor = vec4(color * alpha, alpha);
 }
 `;
@@ -507,7 +505,6 @@ const FlexCarousel = ({
         uRadius: { value: 16 },
         uAlpha: { value: 1 },
         uReady: { value: 0 },
-        uShift: { value: 0 },
         uDpr: { value: 1 },
         uPlaceholder: { value: [0.5, 0.5, 0.5] }
       }
@@ -1093,7 +1090,6 @@ const FlexCarousel = ({
           cardProgram.uniforms.uImage.value = slot.image;
           cardProgram.uniforms.uAlpha.value = draw.alpha;
           cardProgram.uniforms.uReady.value = slot.ready;
-          cardProgram.uniforms.uShift.value = reducedMotion ? 0 : Math.max(-1, Math.min(1, draw.rel / (width * 0.75)));
           cardProgram.uniforms.uPlaceholder.value = slot.color;
           renderer.render({ scene: cardMesh, target, clear: first });
           first = false;
@@ -1448,6 +1444,7 @@ const FlexCarousel = ({
               alt={item.alt || item.title || ''}
               width={960}
               height={540}
+              style={{ borderRadius: radius }}
               loading={index < 5 ? 'eager' : 'lazy'}
               decoding="async"
               draggable={false}

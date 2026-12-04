@@ -52,7 +52,6 @@
   flex: none;
   width: auto;
   height: calc(var(--flex-carousel-half, 33%) * 2);
-  border-radius: 10px;
 }
 
 .flex-carousel__fallback:focus-visible {

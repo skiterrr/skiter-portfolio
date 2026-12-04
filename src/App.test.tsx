@@ -1,14 +1,32 @@
 import { fireEvent, render, screen, waitForElementToBeRemoved, within } from '@testing-library/react';
 import { ThemeProvider } from 'next-themes';
 import App from './App';
+import { ContactSection } from './components/ContactSection';
 import WorkPage from './components/WorkSection';
 import { SiteNavigation } from './components/SiteNavigation';
 import { ThemeToggle } from './components/motion/ThemeToggle';
 
 jest.mock('ogl', () => ({}));
 
-test('hides the navbar on downward scroll and reveals it on upward scroll', () => {
+test('copies the Discord username and confirms it with a toast', async () => {
+  const previous = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  const writeText = jest.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  try {
+    render(<ContactSection />);
+    fireEvent.click(screen.getByRole('button', { name: /copy discord username/i }));
+    expect(writeText).toHaveBeenCalledWith('skiterrrr');
+    const toast = await screen.findByRole('region', { name: 'Notifications' });
+    expect(within(toast).getByText('Copied to clipboard')).toBeInTheDocument();
+  } finally {
+    if (previous) Object.defineProperty(navigator, 'clipboard', previous);
+    else Reflect.deleteProperty(navigator, 'clipboard');
+  }
+});
+
+test('introduces the glass on first scroll, hides the navbar on continued descent and clears the glass at the top', () => {
   const scrollY = Object.getOwnPropertyDescriptor(window, 'scrollY');
+  const now = jest.spyOn(performance, 'now').mockReturnValue(0);
   const scrollTo = (y: number) => {
     Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
     fireEvent.scroll(window);
@@ -18,16 +36,23 @@ test('hides the navbar on downward scroll and reveals it on upward scroll', () =
     scrollTo(0);
     render(<SiteNavigation />);
     const header = screen.getByRole('banner');
+    expect(header).not.toHaveClass('site-header--scrolled');
     scrollTo(64);
-    expect(header).toHaveClass('site-header--hidden');
-    scrollTo(60);
-    expect(header).toHaveClass('site-header--hidden');
-    scrollTo(48);
+    expect(header).toHaveClass('site-header--scrolled');
     expect(header).not.toHaveClass('site-header--hidden');
+    now.mockReturnValue(400);
+    scrollTo(96);
+    expect(header).toHaveClass('site-header--hidden');
     scrollTo(92);
+    expect(header).toHaveClass('site-header--hidden');
+    scrollTo(80);
+    expect(header).not.toHaveClass('site-header--hidden');
+    scrollTo(112);
     scrollTo(0);
     expect(header).not.toHaveClass('site-header--hidden');
+    expect(header).not.toHaveClass('site-header--scrolled');
   } finally {
+    now.mockRestore();
     if (scrollY) Object.defineProperty(window, 'scrollY', scrollY);
   }
 });

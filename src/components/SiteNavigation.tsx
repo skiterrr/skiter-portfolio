@@ -27,16 +27,23 @@ function SiteNavigation({ page = 'home' }: { page?: 'home' | 'work' }) {
     let anchor = Math.max(0, window.scrollY);
     let pastTop = anchor > 8;
     let isHidden = false;
+    let revealUntil = 0;
     const updateScroll = () => {
       const y = Math.max(0, window.scrollY);
       if ((y > 8) !== pastTop) {
         pastTop = y > 8;
         setScrolled(pastTop);
+        if (pastTop) {
+          anchor = y;
+          revealUntil = performance.now() + 360;
+        }
       }
 
       // Measure from the last high or low point to ignore small scroll reversals.
       anchor = isHidden ? Math.max(anchor, y) : Math.min(anchor, y);
-      const nextHidden = y > 12 && (isHidden ? anchor - y < 10 : y - anchor >= 16);
+      const nextHidden = y > 12 && (isHidden
+        ? anchor - y < 10
+        : y - anchor >= 16 && performance.now() >= revealUntil);
       if (nextHidden !== isHidden || y <= 12) anchor = y;
       if (nextHidden !== isHidden) {
         isHidden = nextHidden;
@@ -61,13 +68,8 @@ function SiteNavigation({ page = 'home' }: { page?: 'home' | 'work' }) {
         className={`site-header${scrolled ? ' site-header--scrolled' : ''}${hidden ? ' site-header--hidden' : ''}`}
         ref={headerRef}
       >
-        <GlassSurface
-          className="site-nav-glass site-header__glass"
-          width="100%"
-          height="auto"
-          borderRadius={38}
-          {...siteGlassAppearance}
-        >
+        <div className="site-header__shell">
+          <GlassSurface className="site-nav-glass" width="100%" height="100%" borderRadius={38} {...siteGlassAppearance} />
           <nav className="site-header__nav" aria-label="Main navigation">
             <SharedLayoutBackground>
               {navigationItems.map(({ label, href }) => (
@@ -82,7 +84,7 @@ function SiteNavigation({ page = 'home' }: { page?: 'home' | 'work' }) {
               ))}
             </SharedLayoutBackground>
           </nav>
-        </GlassSurface>
+        </div>
         <SiteThemeToggle />
       </header>
     </div>
