@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from 'react';
 import './Grainient.css';
 
 export type GrainientType = 'linear' | 'radial';
@@ -338,6 +338,7 @@ const Grainient = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
+  const redrawRef = useRef<(() => void) | null>(null);
   const palette = (Array.isArray(colors) && colors.length ? colors : DEFAULT_COLORS).slice(0, MAX_COLORS);
   const settings: Settings = {
     colors: palette.length > 1 ? palette : [palette[0], palette[0]],
@@ -653,10 +654,14 @@ const Grainient = ({
     document.addEventListener('visibilitychange', onVisibility);
     resize();
     wakeRef.current = wake;
+    redrawRef.current = () => {
+      if (visible && !document.hidden) draw();
+    };
 
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      redrawRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
@@ -671,6 +676,10 @@ const Grainient = ({
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, []);
+
+  useLayoutEffect(() => {
+    redrawRef.current?.();
+  }, [colors, lightMode]);
 
   useEffect(() => {
     wakeRef.current?.();

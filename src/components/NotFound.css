@@ -7,8 +7,8 @@
   gap: clamp(1.5rem, 4vw, 2.75rem);
   padding: 1.5rem;
   background:
-    radial-gradient(ellipse at 85% 12%, #713016, transparent 50%),
-    radial-gradient(ellipse at 50% 56%, #301d1c, var(--section-bg) 70%);
+    radial-gradient(ellipse at 85% 12%, var(--error-flare), transparent 50%),
+    radial-gradient(ellipse at 50% 56%, var(--error-glow), var(--section-bg) 70%);
   text-align: center;
 }
 
@@ -24,7 +24,7 @@
 }
 
 .not-found__code {
-  color: #ffbc8e;
+  color: var(--accent);
   font-size: 2.2em;
 }
 

@@ -418,7 +418,7 @@ const FlexCarousel = ({
   const callbacksRef = useRef<Callbacks>({ onChange, onSelect });
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
-  const [hasWebGL, setHasWebGL] = useState<boolean | null>(null);
+  const [needsFallback, setNeedsFallback] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
 
   const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
@@ -468,7 +468,7 @@ const FlexCarousel = ({
     const carouselCanvas = document.createElement('canvas');
     const contextOptions = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false };
     if (!carouselCanvas.getContext('webgl2', contextOptions)) {
-      setHasWebGL(false);
+      setNeedsFallback(true);
       return undefined;
     }
 
@@ -479,16 +479,16 @@ const FlexCarousel = ({
     });
     const gl = renderer.gl;
     if (!renderer.isWebgl2) {
-      setHasWebGL(false);
+      setNeedsFallback(true);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       return undefined;
     }
-    setHasWebGL(true);
     gl.clearColor(0, 0, 0, 0);
     const canvas = gl.canvas;
     canvas.style.display = 'block';
     canvas.style.width = '100%';
     canvas.style.height = '100%';
+    canvas.style.visibility = 'hidden';
     canvas.setAttribute('aria-hidden', 'true');
     container.prepend(canvas);
 
@@ -594,6 +594,7 @@ const FlexCarousel = ({
       samples: [] as { x: number; t: number }[]
     };
     const introState = { kind: 'none', t: 0, running: false, done: false, readyAt: 0 };
+    let startupTimer = 0;
     const focus = { index: -1, pending: -1, t: 0, v: 0, target: 0 };
     let instances: Instance[] = [];
 
@@ -681,6 +682,10 @@ const FlexCarousel = ({
       focus.pending = -1;
       setFocusOpen(false);
       introState.readyAt = performance.now();
+      window.clearTimeout(startupTimer);
+      if (!introState.done && !introState.running) {
+        startupTimer = window.setTimeout(start, 3500);
+      }
       dirty = true;
       start();
     };
@@ -825,7 +830,10 @@ const FlexCarousel = ({
       introState.running = introState.kind !== 'none';
       introState.done = !introState.running;
       introState.t = 0;
-      if (introState.done) setRevealed(true);
+      if (introState.done) {
+        slots.forEach(slot => { if (slot.loaded) slot.ready = 1; });
+        setRevealed(true);
+      }
       if (introState.kind === 'spin') {
         const distance = m.loop * 1.6 + width;
         pos = goal + distance;
@@ -882,19 +890,23 @@ const FlexCarousel = ({
       }
       layout = m;
 
+      let visibleImagesPending = false;
       // Load the cards in view and the next card just beyond either edge.
       slots.forEach((slot, index) => {
         const distance = Math.abs(wrap(m.centers[index] - pos, m.loop));
+        const visibleEdge = width / 2 + m.widths[index] / 2 + 40;
         if (!s.lazyImages || distance <= width / 2 + m.widths[index] * 1.5 + m.gap) slot.load();
+        if (slot.requested && (!s.lazyImages || distance <= visibleEdge) && !slot.loaded && !slot.failed) {
+          visibleImagesPending = true;
+        }
       });
 
       if (!introState.running && !introState.done) {
-        const allSettled = slots.every(slot => !slot.requested || slot.loaded || slot.failed);
-        if (allSettled || now - introState.readyAt > 3500) {
-          goal = snapPoint(m, goal);
-          pos = goal;
-          beginIntro(s, m);
-        }
+        if (visibleImagesPending && now - introState.readyAt < 3500) return;
+        window.clearTimeout(startupTimer);
+        goal = snapPoint(m, goal);
+        pos = goal;
+        beginIntro(s, m);
       }
       if (introState.running) {
         introState.t = Math.min(1, introState.t + dt / (INTRO_DURATION[introState.kind] || 1));
@@ -962,7 +974,7 @@ const FlexCarousel = ({
         !hasFocus &&
         mode === 'spring' &&
         Math.abs(goal - pos) < 1;
-      const nextAutoplay = Math.max(autoplayAt + s.interval * 1000, interactedAt + 3000);
+      const nextAutoplay = Math.max(autoplayAt + s.interval * 1000, interactedAt + 1000);
       if (canAutoplay && now >= nextAutoplay) {
         autoplayAt = now;
         step(m, 1);
@@ -1037,7 +1049,6 @@ const FlexCarousel = ({
         }
       }
 
-      const waiting = !introState.done;
       if (dirty || animating || pointer.dragging) {
         dirty = false;
         instances = [];
@@ -1120,6 +1131,7 @@ const FlexCarousel = ({
         lensUniforms.uStrength.value = effects.strength * (1 - focusEase);
         lensUniforms.uSceneAlpha.value = effects.sceneAlpha;
         renderer.render({ scene: lensMesh });
+        if (canvas.style.visibility === 'hidden') canvas.style.visibility = '';
       }
 
       let nextHover = '';
@@ -1137,7 +1149,7 @@ const FlexCarousel = ({
       }
 
       if (visible && !document.hidden) {
-        if (!raf && (animating || waiting || dirty || pointer.down || mode === 'wheel')) {
+        if (!raf && (animating || dirty || pointer.down || mode === 'wheel')) {
           raf = requestAnimationFrame(frame);
         } else if (!raf && canAutoplay) {
           autoplayTimer = window.setTimeout(start, Math.max(1, nextAutoplay - now));
@@ -1391,6 +1403,7 @@ const FlexCarousel = ({
       alive = false;
       visible = false;
       engineRef.current = null;
+      window.clearTimeout(startupTimer);
       window.clearTimeout(autoplayTimer);
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
@@ -1426,9 +1439,9 @@ const FlexCarousel = ({
       data-capture-wheel={captureWheel ? '' : undefined}
       tabIndex={revealed ? 0 : -1}
     >
-      {!revealed && (
+      {needsFallback && (
         <div className="flex-carousel__fallback" role="group" aria-label="Scroll through thumbnails" tabIndex={0}>
-          {(lazyImages && hasWebGL !== false ? list.slice(0, 5) : list).map((item, index) => (
+          {list.map((item, index) => (
             <img
               key={item.src}
               src={item.src}

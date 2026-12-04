@@ -2,7 +2,7 @@
   padding-block: clamp(3.5rem, 7vw, 7rem) clamp(2rem, 5vw, 5rem);
   background:
     linear-gradient(to bottom, var(--section-bg), transparent var(--section-fade), transparent calc(100% - var(--section-fade)), var(--section-bg)),
-    radial-gradient(ellipse at 50% 65%, #351e1a, var(--section-bg) 75%);
+    radial-gradient(ellipse at 50% 65%, var(--clients-glow), var(--section-bg) 75%);
   text-align: center;
   scroll-margin-top: clamp(1rem, calc(5rem - 4vw), 4rem);
 }
@@ -30,7 +30,7 @@
 .clients__carousel::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, #120f17, transparent 12% 88%, #120f17);
+  background: linear-gradient(to right, var(--section-bg), transparent 12% 88%, var(--section-bg));
   pointer-events: none;
   content: '';
 }
@@ -85,7 +85,7 @@
 }
 
 .clients .profile-card--stacked .profile-card__title {
-  color: #e3c9ae;
+  color: var(--ink-detail);
   font-size: 12px;
 }
 

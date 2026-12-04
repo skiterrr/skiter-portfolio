@@ -42,8 +42,8 @@ function ClientsSection() {
           autoplay="step"
           interval={2}
           direction="left"
-          momentum={1}
-          snap={false}
+          momentum={0.2}
+          snap
           pauseOnHover
           focusOnClick={false}
           draggable

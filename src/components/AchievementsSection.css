@@ -1,10 +1,10 @@
 .achievements {
+  --section-warm-glow: var(--ember-bright);
   padding: clamp(3.75rem, 6vw, 6rem) clamp(1rem, 5vw, 5rem) clamp(4rem, 7vw, 7rem);
   scroll-margin-top: clamp(4.5rem, calc(7rem - 2vw), 6.5rem);
   background:
     linear-gradient(to bottom, var(--section-bg), transparent var(--section-fade), transparent calc(100% - var(--section-fade)), var(--section-bg)),
-    radial-gradient(ellipse at 96% 0%, #c34c16 0%, #682814 23%, transparent 61%),
-    radial-gradient(ellipse at 45% 72%, #34201e 0%, #120f17 78%);
+    radial-gradient(ellipse at 45% 72%, var(--achievements-glow) 0%, var(--section-bg) 78%);
 }
 
 .achievements__intro {
@@ -74,7 +74,7 @@
 
 .achievements__metric span,
 .achievements__subscriber-label {
-  color: #f0d8c7;
+  color: var(--ink-metric);
   font-size: clamp(0.78rem, 1.25vw, 1.05rem);
   line-height: 1.35;
 }
@@ -120,7 +120,7 @@
 }
 
 .achievements__arrow {
-  color: #ff9b5c;
+  color: var(--chart-line);
   font-size: clamp(1.1rem, 2.25vw, 1.8rem);
   line-height: 1;
 }

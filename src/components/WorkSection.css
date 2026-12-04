@@ -1,9 +1,17 @@
+.work-page {
+  --site-header-offset: clamp(0.625rem, 2.2svh, 1.25rem);
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  padding-top: var(--site-header-offset);
+}
+
 .work {
-  padding: clamp(3.5rem, 7vw, 7rem) clamp(1rem, 5vw, 5rem);
+  flex: 1;
+  padding: clamp(2.5rem, 5vw, 5rem) clamp(1rem, 5vw, 5rem) clamp(3.5rem, 7vw, 7rem);
   background:
     linear-gradient(to bottom, transparent calc(100% - var(--section-fade)), var(--section-bg)),
-    radial-gradient(ellipse at 50% 70%, #2e1918, var(--section-bg) 76%);
-  scroll-margin-top: clamp(1rem, calc(5rem - 4vw), 4rem);
+    radial-gradient(ellipse at 50% 70%, var(--work-glow), var(--section-bg) 76%);
   text-align: center;
 }
 
@@ -15,6 +23,21 @@
 .work__title {
   padding-block: 0.16em;
   margin-block: -0.16em;
+}
+
+.work__title--category {
+  font-size: clamp(2rem, 5.5vw, 5.5rem);
+  letter-spacing: -0.065em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.work__back {
+  margin-bottom: 1.25rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 550;
+  text-decoration: none;
 }
 
 .work__grid {
@@ -32,28 +55,62 @@
   aspect-ratio: 16 / 9;
 }
 
+.work__cover {
+  display: block;
+  height: 100%;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
 .work__caption {
   position: absolute;
   inset: auto 0 0;
   margin: 0;
   padding: 1.65rem clamp(0.625rem, 1.45vw, 1.25rem) clamp(0.65rem, 1.35vw, 1rem);
   background: linear-gradient(transparent, #120f17e8 65%);
-  color: var(--ink);
+  color: #fff2e4;
   font-size: clamp(0.875rem, 1.38vw, 1.25rem);
   font-weight: 650;
   text-align: left;
 }
 
+.work__redesigns {
+  margin-top: clamp(3.75rem, 9vw, 8rem);
+}
+
+.work__redesigns-title {
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+}
+
+.work__grid--redesigns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.work__redesign-slider.before-after-slider {
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+}
+
+.work__redesign-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .work__grid[data-entered] .work__category {
+  .work__grid--covers .work__category {
     animation: work-cover-in 450ms ease-out both;
   }
 
-  .work__grid[data-entered] .work__category:nth-child(3n + 2) {
+  .work__grid--covers .work__category:nth-child(3n + 2) {
     animation-delay: 55ms;
   }
 
-  .work__grid[data-entered] .work__category:nth-child(3n) {
+  .work__grid--covers .work__category:nth-child(3n) {
     animation-delay: 110ms;
   }
 }

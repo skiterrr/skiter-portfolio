@@ -46,15 +46,15 @@ function GrowthChart({ client, start, end, trajectory }: (typeof channels)[numbe
       <svg className="achievements__chart" viewBox="0 0 440 150" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
-            <stop stopColor="#ff862f" stopOpacity="0.34" />
-            <stop offset="1" stopColor="#ff862f" stopOpacity="0.02" />
+            <stop stopColor="var(--chart-fill)" stopOpacity="0.34" />
+            <stop offset="1" stopColor="var(--chart-fill)" stopOpacity="0.02" />
           </linearGradient>
         </defs>
         <path d={`${curve} V${baseline} H8 Z`} fill={`url(#${fillId})`} />
         <path d={`M8 ${baseline} H432`} stroke="currentColor" opacity="0.12" />
-        <path d={curve} fill="none" stroke="#ff9b5c" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="8" cy={startY} r="4" fill="#ffbc8e" />
-        <circle cx="432" cy={endY} r="4" fill="#ffbc8e" />
+        <path d={curve} fill="none" stroke="var(--chart-line)" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="8" cy={startY} r="4" fill="var(--chart-point)" />
+        <circle cx="432" cy={endY} r="4" fill="var(--chart-point)" />
       </svg>
     </figure>
   );
@@ -65,7 +65,7 @@ function AchievementsSection() {
     <section className="achievements" id="achievements" aria-labelledby="achievements-title">
       <div className="achievements__intro">
         <SplitText id="achievements-title" tag="h2" text="Achievements" className="hero__title achievements__title" delay={45} duration={0.85} />
-        <SplitText text="The results behind the thumbnails" className="hero__subtitle" delay={22} duration={0.9} />
+        <SplitText text="The results behind my thumbnails" className="hero__subtitle" delay={22} duration={0.9} />
       </div>
       <div className="achievements__content">
         <ul className="achievements__metrics">

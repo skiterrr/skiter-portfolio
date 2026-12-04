@@ -22,6 +22,8 @@ export interface TiltedCardLayerProps {
 
 export interface TiltedCardProps {
   imageSrc?: string;
+  imageSrcSet?: string;
+  imageSizes?: string;
   altText?: string;
   captionText?: string;
   containerHeight?: number | string;
@@ -127,6 +129,8 @@ export const TiltedCardLayer = ({ depth = 20, className = '', style, children }:
 
 const TiltedCard = ({
   imageSrc,
+  imageSrcSet,
+  imageSizes,
   altText = 'Tilted card image',
   captionText = '',
   containerHeight = '300px',
@@ -599,6 +603,8 @@ const TiltedCard = ({
             <img
               className="tilted-card__img"
               src={imageSrc}
+              srcSet={imageSrcSet}
+              sizes={imageSizes}
               loading="lazy"
               decoding="async"
               alt={altText}

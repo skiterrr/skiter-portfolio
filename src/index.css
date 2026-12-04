@@ -2,15 +2,75 @@
   --ink: #fff2e4;
   --section-bg: #120f17;
   --section-fade: clamp(3rem, 9vw, 8rem);
+  --ink-muted: #ead6c7;
+  --ink-detail: #e3c9ae;
+  --ink-metric: #f0d8c7;
+  --accent: #ffbc8e;
+  --chart-point: #ffbc8e;
+  --chart-line: #ff9b5c;
+  --chart-fill: #ff862f;
+  --clients-glow: #351e1a;
+  --work-glow: #2e1918;
+  --achievements-glow: #34201e;
+  --about-glow: #2a1a19;
+  --contact-glow: #31201e;
+  --error-glow: #301d1c;
+  --error-flare: #713016;
+  --ember-glow: #682814;
+  --ember-bright: #c34c16;
+  --hero-gradient: linear-gradient(55deg, #120f17, #2a0f0a, #9a3412, #f97316, #fed7aa);
+  --hero-shadow: 0 1px 4px #120f1773, 0 1px 14px #120f1740;
   --client-card-background: linear-gradient(155deg, #332621, #1d171b 75%);
   --client-card-rim: inset 0 0 0 1px #f2bb8d66, inset 0 0 12px #b4603524;
+  --glass-nav-scrolled: #120f17ba;
+  --glass-nav-highlight: #fff2e42e;
+  --contact-divider: #f2bb8d33;
+  --contact-row-divider: #f2bb8d26;
+  --media-placeholder: #23191c;
+  --dialog-scrim: #120f17ed;
+  --dialog-button: #120f17ed;
+  --dialog-button-hover: #512c22;
   color: var(--ink);
   color-scheme: dark;
-  background-color: #120f17;
+  background-color: var(--section-bg);
   font-family: 'Montserrat Variable', Montserrat, Arial, sans-serif;
   font-weight: 400;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='light'] {
+  --section-bg: #fff7ed;
+  --ink: #080712;
+  --ink-muted: #403845;
+  --ink-detail: #3d333e;
+  --ink-metric: #403845;
+  --accent: #302536;
+  --chart-point: #9f4328;
+  --chart-line: #a95130;
+  --chart-fill: #df8a55;
+  --clients-glow: #f3dccb;
+  --work-glow: #f4e0d0;
+  --achievements-glow: #f7e6d8;
+  --about-glow: #f3e2d3;
+  --contact-glow: #f3dfd0;
+  --error-glow: #f6e5d7;
+  --error-flare: #f2c4a6;
+  --ember-glow: #f2ceb4;
+  --ember-bright: #f4ae83;
+  --hero-gradient: linear-gradient(55deg, #fff1e2, #f9e4ce, #f5c5a0, #efaa82, #ffe2c6);
+  --hero-shadow: 0 1px 12px #fff5e34d;
+  --client-card-background: linear-gradient(155deg, #f0dccd, #eacdbb 75%);
+  --client-card-rim: inset 0 0 0 1px #080712, inset 0 0 12px #fff6e879, 0 8px 22px #75371d12;
+  --glass-nav-scrolled: #fff8eff0;
+  --glass-nav-highlight: #0807121a;
+  --contact-divider: #080712;
+  --contact-row-divider: #080712;
+  --media-placeholder: #f0dbca;
+  --dialog-scrim: #38251fdf;
+  --dialog-button: #fff8ef;
+  --dialog-button-hover: #f7dbc7;
+  color-scheme: light;
 }
 
 * {

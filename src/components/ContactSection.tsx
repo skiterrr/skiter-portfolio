@@ -25,7 +25,7 @@ function ContactSection() {
         <div className="contact__copy">
           <p>Looking to take your content to the next level?</p>
           <p>Let’s create a thumbnail that will do that.</p>
-          <p>Send me the video title or the thumbnail idea. I reply within 24h.</p>
+          <p>Send me the video title or the thumbnail idea. I will reply within 24h.</p>
         </div>
         <ul className="contact__methods" aria-label="Contact methods">
           {methods.map(({ label, detail, href }) => {

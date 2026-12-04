@@ -1,3 +1,32 @@
+.work-thumbnail {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: var(--media-placeholder);
+  cursor: zoom-in;
+}
+
+.work-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-thumbnail img {
+    transition: transform 220ms ease-out;
+  }
+
+  .work-thumbnail:hover img {
+    transform: scale(1.035);
+  }
+}
+
 body:has(.work-dialog[open]) {
   overflow: hidden;
 }
@@ -10,7 +39,7 @@ body:has(.work-dialog[open]) {
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: clamp(0.75rem, 3vw, 2rem);
+  padding: 0.75rem;
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -21,101 +50,96 @@ body:has(.work-dialog[open]) {
 }
 
 .work-dialog__scrim {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  background: #120f17d9;
+  background: var(--dialog-scrim);
   pointer-events: none;
-  will-change: opacity;
 }
 
 .work-dialog__panel {
   position: relative;
-  width: min(100%, 75rem);
-  padding: clamp(0.75rem, 2vw, 1.5rem);
-  border: 1px solid #e3c9ae4a;
-  border-radius: 1.125rem;
-  background: #23191c;
-  box-shadow: 0 12px 36px #0007;
-  will-change: transform;
-}
-
-.work-dialog__title {
-  margin: 0 2.75rem 0.5rem;
-  font-size: clamp(1rem, 2.2vw, 1.65rem);
-  text-align: center;
-}
-
-.work-dialog__stage {
-  position: relative;
-  height: clamp(13rem, 53svh, 30rem);
-}
-
-.work-dialog__stage .circular-carousel__ring {
-  will-change: transform;
-}
-
-.work-dialog__stage .circular-carousel__stage {
-  transition: none;
-}
-
-@media (max-width: 34rem) {
-  .work-dialog__stage {
-    height: calc((100vw - 3rem) * 9 / 16 + 3.75rem);
-  }
-
-  .work-dialog__stage .circular-carousel {
-    --cc-fit-single: 1;
-    height: calc(100% - 3.25rem);
-  }
-}
-
-.work-dialog__button {
-  position: absolute;
-  z-index: 1;
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  border: 1px solid #e3c9ae66;
-  border-radius: 50%;
-  background: #120f17de;
-  color: var(--ink);
-  font: 500 1.4rem/1 Arial, sans-serif;
-  cursor: pointer;
-}
-
-.work-dialog__button:hover {
-  background: #512c22;
-}
-
-.work-dialog__close { top: 0.65rem; right: 0.65rem; }
-.work-dialog__previous { top: 50%; left: 0; translate: 0 -50%; }
-.work-dialog__next { top: 50%; right: 0; translate: 0 -50%; }
-
-@media (max-width: 34rem) {
-  .work-dialog__previous,
-  .work-dialog__next {
-    top: auto;
-    bottom: 0;
-    translate: none;
-  }
-}
-
-.work-dialog--enlarged .work-dialog__panel {
-  width: min(100%, 1280px, 145svh);
+  width: min(100%, 80rem, calc((100svh - 5.5rem) * 16 / 9));
 }
 
 .work-dialog__image {
   position: relative;
+  isolation: isolate;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 0.75rem;
+  border-radius: 14px;
+  background: var(--media-placeholder);
+  box-shadow: 0 12px 36px #0007;
 }
 
-.work-dialog__enlarged {
+.work-dialog__frame,
+.work-dialog__frame img {
   position: absolute;
   inset: 0;
+}
+
+.work-dialog__frame img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.work-dialog__controls {
+  display: flex;
+  width: min(100%, 14rem);
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.75rem auto 0;
+}
+
+.work-dialog__button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #e3c9ae66;
+  border-radius: 50%;
+  background: var(--dialog-button);
+  color: var(--ink);
+  font: 500 1.45rem/1 Arial, sans-serif;
+  cursor: pointer;
+}
+
+.work-dialog__button:hover {
+  background: var(--dialog-button-hover);
+}
+
+.work-dialog__close {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+}
+
+.work-dialog__position {
+  color: #fff2e4;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 48rem), (orientation: landscape) {
+  .work-dialog__panel {
+    width: min(calc(100% - 6rem), 80rem, calc((100svh - 3.75rem) * 16 / 9));
+  }
+
+  .work-dialog__controls {
+    width: 100%;
+    min-height: 0;
+    justify-content: center;
+  }
+
+  .work-dialog__previous,
+  .work-dialog__next {
+    position: absolute;
+    top: calc((100% - 1.8rem) / 2);
+    transform: translateY(-50%);
+  }
+
+  .work-dialog__previous { right: calc(100% + 0.5rem); }
+  .work-dialog__next { left: calc(100% + 0.5rem); }
 }

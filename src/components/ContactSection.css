@@ -1,11 +1,11 @@
 .contact {
+  --section-warm-glow: var(--ember-glow);
   padding: clamp(3.5rem, 7vw, 7rem) clamp(1rem, 5vw, 5rem) clamp(4.5rem, 9vw, 9rem);
   scroll-margin-top: clamp(4.5rem, calc(7rem - 2vw), 6.5rem);
   text-align: center;
   background:
     linear-gradient(to bottom, var(--section-bg), transparent var(--section-fade), transparent calc(100% - var(--section-fade)), var(--section-bg)),
-    radial-gradient(ellipse at 82% 20%, #682814, transparent 63%),
-    radial-gradient(ellipse at 48% 70%, #31201e, var(--section-bg) 80%);
+    radial-gradient(ellipse at 48% 70%, var(--contact-glow), var(--section-bg) 80%);
 }
 
 .hero__title.contact__title {
@@ -42,12 +42,12 @@
 }
 
 .contact__copy p:nth-child(2) {
-  color: #ffbc8e;
+  color: var(--accent);
 }
 
 .contact__copy p:last-child {
   margin-top: 0.45rem;
-  color: #ead6c7;
+  color: var(--ink-muted);
   font-size: clamp(0.95rem, 1.65vw, 1.3rem);
   font-weight: 400;
   letter-spacing: normal;
@@ -60,12 +60,12 @@
   min-width: 0;
   margin: 0;
   padding: 0 0 0 clamp(1rem, 3vw, 2.75rem);
-  border-inline-start: 1px solid #f2bb8d33;
+  border-inline-start: 1px solid var(--contact-divider);
   list-style: none;
 }
 
 .contact__methods li + li {
-  border-top: 1px solid #f2bb8d26;
+  border-top: 1px solid var(--contact-row-divider);
 }
 
 .contact__method {
@@ -81,7 +81,7 @@
 }
 
 .contact__method span {
-  color: #ead6c7;
+  color: var(--ink-muted);
   overflow-wrap: anywhere;
   text-align: right;
   justify-self: end;
@@ -91,7 +91,7 @@
 
 a.contact__method:hover span,
 a.contact__method:focus-visible span {
-  color: #ffbc8e;
+  color: var(--accent);
 }
 
 @media (max-width: 47rem) {
@@ -102,6 +102,6 @@ a.contact__method:focus-visible span {
   .contact__methods {
     padding: 0.75rem 0 0;
     border-inline-start: 0;
-    border-top: 1px solid #f2bb8d33;
+    border-top: 1px solid var(--contact-divider);
   }
 }

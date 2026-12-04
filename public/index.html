@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#120f17" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('skiter-theme') === 'light' ? 'light' : 'dark';
+      } catch {}
+    </script>
     <meta name="description" content="Skiter, YouTube thumbnail designer." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://skiterdzn.com/" />

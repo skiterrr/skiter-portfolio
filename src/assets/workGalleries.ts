@@ -1,4 +1,6 @@
 import { creativeMaps } from './creativeMaps';
+import { struThumbnails } from './struThumbnails';
+import categoryTitles from './workCategories.json';
 import liveCover from './categories/Live Channel Thumbnails.webp';
 import live0Preview from './work/live/jakey-live-19-5-preview.webp';
 import live1Full from './work/live/guapo-basketball-19-1-2.webp';
@@ -106,6 +108,7 @@ export interface WorkThumbnail {
 }
 
 export interface WorkCategory {
+  slug: keyof typeof categoryTitles;
   title: string;
   cover: string;
   items: WorkThumbnail[];
@@ -113,10 +116,12 @@ export interface WorkCategory {
 
 export const workCategories: WorkCategory[] = [
   {
-    title: 'Live Channel Thumbnails',
+    slug: 'live-channel',
+    title: categoryTitles['live-channel'],
     cover: liveCover,
     items: [
       { src: live0Preview, fullSrc: liveCover, title: 'Jakey LIVE' },
+      ...Object.values(struThumbnails),
       { src: live1Preview, fullSrc: live1Full, title: 'Guapo BASKETBALL' },
       { src: live2Preview, fullSrc: live2Full, title: 'Guapo DISCORD' },
       { src: live3Preview, fullSrc: live3Full, title: 'Guapo LAKE TAHOE' },
@@ -126,7 +131,8 @@ export const workCategories: WorkCategory[] = [
     ],
   },
   {
-    title: 'Podcast Thumbnails',
+    slug: 'podcast',
+    title: categoryTitles.podcast,
     cover: podcastCover,
     items: [
       { src: podcast0Preview, fullSrc: podcastCover, title: 'Broken Crayons EP12' },
@@ -141,7 +147,8 @@ export const workCategories: WorkCategory[] = [
     ],
   },
   {
-    title: 'IRL Thumbnails',
+    slug: 'irl',
+    title: categoryTitles.irl,
     cover: irlCover,
     items: [
       { src: irl0Preview, fullSrc: irlCover, title: 'AsianJeff HOUSE' },
@@ -156,12 +163,14 @@ export const workCategories: WorkCategory[] = [
     ],
   },
   {
-    title: 'Creative Map Thumbnails',
+    slug: 'creative-map',
+    title: categoryTitles['creative-map'],
     cover: mapsCover,
     items: creativeMaps,
   },
   {
-    title: 'Fortnite Placement Thumbnails',
+    slug: 'fortnite-placement',
+    title: categoryTitles['fortnite-placement'],
     cover: placementCover,
     items: [
       { src: placement0Preview, fullSrc: placementCover, title: 'Pixie FNCS GLOBALS' },
@@ -176,7 +185,8 @@ export const workCategories: WorkCategory[] = [
     ],
   },
   {
-    title: 'Fortnite Thumbnails',
+    slug: 'fortnite',
+    title: categoryTitles.fortnite,
     cover: fortniteCover,
     items: [
       { src: fortnite0Preview, fullSrc: fortniteCover, title: 'Fortnite Thumbnails cover' },

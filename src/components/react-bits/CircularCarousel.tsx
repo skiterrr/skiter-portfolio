@@ -642,7 +642,8 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
       state.fit = fit;
       state.shift = -((minY + maxY) / 2) * fit - room / 2;
       state.drop = s.axis === 'x' ? (rect.width / fit) * 0.55 + s.cardW : (rect.height / fit) * 0.55 + s.cardH;
-      stage.style.perspective = `${P}px`;
+      stage.style.perspective = s.fitPanorama ? 'none' : `${P}px`;
+      ring.style.transformStyle = s.fitPanorama ? 'flat' : '';
       stage.style.transform = `translate3d(0, ${state.shift}px, 0) scale(${fit})`;
     };
     measureRef.current = measure;
@@ -762,7 +763,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
         ring.style.transform = `rotateX(${-angle}deg)`;
       } else if (s.layout.inward) {
         const depth = s.fitPanorama ? 0 : s.perspective - 1;
-        camera.style.transform = `translate3d(0, 0, ${depth}px) rotateX(${s.tilt + state.pitch}deg) rotateY(${state.yaw}deg)`;
+        camera.style.transform = s.fitPanorama ? 'none' : `translate3d(0, 0, ${depth}px) rotateX(${s.tilt + state.pitch}deg) rotateY(${state.yaw}deg)`;
         ring.style.transform = s.fitPanorama ? 'none' : `rotateY(${angle}deg)`;
       } else {
         camera.style.transform = `translate3d(0, 0, ${-R}px) rotateX(${s.tilt + state.pitch}deg) rotateY(${state.yaw}deg)`;
@@ -811,7 +812,8 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
           const height = state.panoramaHeight || s.cardH;
           const scale = Math.min(1 + 0.27 * edge, height / (s.cardH + (height * edgeDepth) / s.perspective));
           const depth = s.perspective * (1 - 1 / scale);
-          transform = `translate3d(${x / scale}px, 0, ${depth}px) rotateY(${turn}deg)`;
+          // Project each card independently so adjacent planes cannot clip each other.
+          transform = `perspective(${s.perspective}px) rotateX(${s.tilt + state.pitch}deg) rotateY(${state.yaw}deg) translate3d(${x / scale}px, 0, ${depth}px) rotateY(${turn}deg)`;
           card.style.visibility = Math.abs(x) > state.panoramaWidth / 2 + s.cardW ? 'hidden' : '';
         } else if (s.axis === 'x') {
           transform = `rotateX(${-base}deg) translateZ(${r}px)`;
@@ -1031,7 +1033,9 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
     const coasting = s.autoplay === 'drift' && !(s.pauseOnHover && state.hover && event.pointerType === 'mouse');
     if (s.snap && !coasting) {
       const tau = 0.18 + s.momentum * 1.5;
-      state.target = Math.round((state.angle + velocity * tau * 0.55) / s.step) * s.step;
+      const lead = velocity * tau * 0.55;
+      const offset = s.fitPanorama ? clamp(lead, -s.step * 0.3, s.step * 0.3) : lead;
+      state.target = Math.round((state.angle + offset) / s.step) * s.step;
     }
     wakeRef.current();
   };
@@ -1192,6 +1196,7 @@ const CircularCarousel = forwardRef<CircularCarouselControls, CircularCarouselPr
       onPointerMove={handlePointerMove}
       onPointerUp={releasePointer}
       onPointerCancel={releasePointer}
+      onDragStart={draggable ? (event) => event.preventDefault() : undefined}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onClick={handleClick}

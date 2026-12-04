@@ -15,7 +15,7 @@
   z-index: -1;
   inset: 0;
   overflow: hidden;
-  background: linear-gradient(55deg, #120f17, #2a0f0a, #9a3412, #f97316, #fed7aa);
+  background: var(--hero-gradient);
   pointer-events: none;
 }
 
@@ -34,8 +34,13 @@
   pointer-events: auto;
 }
 
-.site-header--scrolled .site-header__glass.glass-surface {
-  background-color: #120f17ba;
+.site-header--scrolled .site-nav-glass.glass-surface,
+.site-theme-toggle-frame--standalone .site-nav-glass.glass-surface {
+  background-color: var(--glass-nav-scrolled);
+}
+
+[data-theme='light'] .site-header:not(.site-header--scrolled) .site-nav-glass.glass-surface {
+  background-color: #fff7ed80;
 }
 
 .site-header__glass .glass-surface__content {
@@ -79,7 +84,7 @@
   position: absolute;
   inset: 0.1875rem 0;
   border-radius: 999px;
-  background-color: #fff2e42e;
+  background-color: var(--glass-nav-highlight);
   pointer-events: none;
 }
 
@@ -103,7 +108,7 @@
 .hero__intro,
 .hero__achievements,
 .hero-contact {
-  text-shadow: 0 1px 4px #120f1773, 0 1px 14px #120f1740;
+  text-shadow: var(--hero-shadow);
 }
 
 .hero__intro,
@@ -271,12 +276,61 @@ a.link-lift:is(:hover, :focus-visible)::after,
   .hero {
     --hero-gallery-height: clamp(8.25rem, min(33svh, 56vw), 17.5rem);
   }
+
+  .hero .hero__title {
+    font-size: clamp(4.25rem, min(21vw, 12svh), 6.25rem);
+  }
+
+  .hero .hero__subtitle {
+    font-size: clamp(1.375rem, 6vw, 1.875rem);
+  }
+
+  .hero__achievements {
+    font-size: clamp(1rem, 4.35vw, 1.125rem);
+  }
+
+  .hero__actions {
+    column-gap: clamp(0.75rem, 4vw, 1.25rem);
+  }
+
+  .hero__actions .specular-button {
+    min-height: 3rem;
+    font-size: 1.125rem;
+  }
+
+  .hero-contact {
+    font-size: 1rem;
+  }
+}
+
+.achievements,
+.contact {
+  position: relative;
+  isolation: isolate;
+}
+
+.achievements::before,
+.contact::before {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  inset-block-start: calc(-1 * clamp(5rem, 12vw, 14rem));
+  height: clamp(21rem, 43vw, 46rem);
+  background: radial-gradient(
+    ellipse 85% 50% at 94% 50%,
+    var(--section-warm-glow),
+    color-mix(in srgb, var(--section-warm-glow) 50%, transparent) 38%,
+    color-mix(in srgb, var(--section-warm-glow) 12%, transparent) 74%,
+    transparent 100%
+  );
+  pointer-events: none;
+  content: '';
 }
 
 .site-footer {
   padding: 1.25rem clamp(1rem, 5vw, 5rem);
   background: var(--section-bg);
-  color: #ead6c7;
+  color: var(--ink-muted);
 }
 
 .site-footer__inner {
