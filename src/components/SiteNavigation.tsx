@@ -17,15 +17,34 @@ function SiteNavigation({ page = 'home' }: { page?: 'home' | 'work' }) {
   const headerRef = useRef<HTMLElement>(null);
   const [height, setHeight] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header) return;
 
     const measure = () => setHeight(header.getBoundingClientRect().height);
-    const updateScroll = () => setScrolled(window.scrollY > 8);
+    let anchor = Math.max(0, window.scrollY);
+    let pastTop = anchor > 8;
+    let isHidden = false;
+    const updateScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      if ((y > 8) !== pastTop) {
+        pastTop = y > 8;
+        setScrolled(pastTop);
+      }
+
+      // Measure from the last high or low point to ignore small scroll reversals.
+      anchor = isHidden ? Math.max(anchor, y) : Math.min(anchor, y);
+      const nextHidden = y > 12 && (isHidden ? anchor - y < 10 : y - anchor >= 16);
+      if (nextHidden !== isHidden || y <= 12) anchor = y;
+      if (nextHidden !== isHidden) {
+        isHidden = nextHidden;
+        setHidden(nextHidden);
+      }
+    };
     measure();
-    updateScroll();
+    setScrolled(pastTop);
     window.addEventListener('scroll', updateScroll, { passive: true });
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(header);
@@ -38,7 +57,10 @@ function SiteNavigation({ page = 'home' }: { page?: 'home' | 'work' }) {
 
   return (
     <div style={{ height }}>
-      <header className={scrolled ? 'site-header site-header--scrolled' : 'site-header'} ref={headerRef}>
+      <header
+        className={`site-header${scrolled ? ' site-header--scrolled' : ''}${hidden ? ' site-header--hidden' : ''}`}
+        ref={headerRef}
+      >
         <GlassSurface
           className="site-nav-glass site-header__glass"
           width="100%"

@@ -2,9 +2,35 @@ import { fireEvent, render, screen, waitForElementToBeRemoved, within } from '@t
 import { ThemeProvider } from 'next-themes';
 import App from './App';
 import WorkPage from './components/WorkSection';
+import { SiteNavigation } from './components/SiteNavigation';
 import { ThemeToggle } from './components/motion/ThemeToggle';
 
 jest.mock('ogl', () => ({}));
+
+test('hides the navbar on downward scroll and reveals it on upward scroll', () => {
+  const scrollY = Object.getOwnPropertyDescriptor(window, 'scrollY');
+  const scrollTo = (y: number) => {
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
+    fireEvent.scroll(window);
+  };
+
+  try {
+    scrollTo(0);
+    render(<SiteNavigation />);
+    const header = screen.getByRole('banner');
+    scrollTo(64);
+    expect(header).toHaveClass('site-header--hidden');
+    scrollTo(60);
+    expect(header).toHaveClass('site-header--hidden');
+    scrollTo(48);
+    expect(header).not.toHaveClass('site-header--hidden');
+    scrollTo(92);
+    scrollTo(0);
+    expect(header).not.toHaveClass('site-header--hidden');
+  } finally {
+    if (scrollY) Object.defineProperty(window, 'scrollY', scrollY);
+  }
+});
 
 test('applies and remembers the theme when reduced motion is enabled', () => {
   const storageKey = 'skiter-theme-test';
